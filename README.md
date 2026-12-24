@@ -151,7 +151,8 @@ The default configuration is in `EzPerf.ini` in the EzCad2 folder. Most options 
 
 - `README.md` — this description;
 - `CHANGELOG.md` — version history;
-- `EzPerf.ini` — default configuration.
+- `EzPerf.ini` — default configuration;
+- `PLUGIN_GUIDE.md` — guide for creating EzCad2 plugins (plain and hook/customization plugins).
 
 Release assets (downloaded separately):
 
