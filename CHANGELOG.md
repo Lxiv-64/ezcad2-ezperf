@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.1.0 — 2026-12-24
+
+### Added
+
+- **Equipment profiles**: save the current EzCad2 configuration (`EZCAD.CFG`, `PARAM\MarkParam.lib`, `plug\*markcfg*` F3 optics/axes, `res\param.ini`, ini/par files) as a named profile; apply it with an EzCad2 restart and reopen of the current document. Profiles are stored as folders or as single zip archives (`ProfileZip`), support export/import, a custom profile folder, overwrite confirmation and validation of incomplete sets.
+- **LinkGuard**: optional guard that keeps EzCad2 running when the device link fails inside message handling/paint, writing details to `EzPerf.crash.log` so the project can be saved and the board reconnected.
+- **Full mode (`SoftFun`)**: optional removal of demo-mode restrictions (import, open/save projects) when no dongle/board is present.
+- **EzPerf menu entry** in the main menu bar (opens the settings dialog), and optional full exe path in the window title (`TitlePath`) to distinguish multiple EzCad2 installations.
+- **Interface font size** setting (`UiFontPt`, 6–12 pt) and a rebuilt, compact grouped settings dialog.
+
+### Changed
+
+- Set of profile files is version-independent within EzCad2 config layouts and covers the file names used by 2.9.4, 2.14.10 and 2.14.11.
+- Numeric input fields accept both comma and dot as the decimal separator.
+- Profile operations handle invalid names, path length limits, missing core files and name conflicts.
+
 ## v1.0.0-pre — 2026-12-23
 
 First public pre-release.
