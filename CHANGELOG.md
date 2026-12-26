@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.2.0 — 2026-12-26
+
+### Added
+
+- **LightBurn (.lbrn2) project import**: drop a `.lbrn2` file onto the EzCad2 window or use **EzPerf → Import LightBurn (.lbrn2)...**. An import-mode dialog offers **Contours and colour only** and **Contours + parameters**, with a **Don't ask again** option.
+- **Layer parameters on import**: layer name, speed, power, frequency, the "Use default param" state, and the per-layer **Advance mark param** values — Jump Speed, Min/Max jump delay, Wobble (enable, diameter, distance) and Laser On / Laser Off / End / Polygon TC timings.
+- **Native groups on import**: LightBurn group nesting is preserved as EzCad2 groups; Group/UnGroup work as usual and keep child colours.
+- **Layer colours on import**: explicit `<color>` from the file is kept; standard layers 0–7 use pure RGB primaries; layers 8–31 use the LightBurn palette.
+- **Drag-and-drop routing** (`DropFiles`): `.ezd` opens, vector files use Import Vector File, bitmaps use Import Bitmap.
+- **Keyboard shortcuts**: `Ctrl+A` selects all shapes on the workspace; `Ctrl+Shift+A` zooms to the selection.
+
+### Changed
+
+- Main menu bar: new **EzPerf** menu with **EzPerf settings** (F10) and **Import LightBurn (.lbrn2)...**; the items are always enabled.
+- Settings dialog: updated descriptions for hotkeys and LightBurn import options; cleaned up wording.
+
+### Fixed
+
+- A crash when opening the settings dialog (`F10`) after new options were added.
+- Nested groups imported from LightBurn were not displayed; they are now drawn, selectable and expand correctly.
+- The LightBurn import-mode dialog no longer clips long captions (including Russian).
+- The "Marking parameter" panel refreshes immediately after a LightBurn import.
+
+### Known issues
+
+- Completion sound: after a marking job has been performed, the end-of-marking sound can also play when the **Light** contour trace (`F1`) finishes. A fix is planned for a later release.
+- LightBurn (.lbrn2) import does not transfer hatch/fill settings, arrays or live text. Contours, groups and layer parameters (including "Advance mark param") are transferred. Full transfer is planned for a later release.
+
 ## v1.1.0 — 2026-12-24
 
 ### Added
