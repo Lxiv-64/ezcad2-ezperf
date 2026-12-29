@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.3.0 — 2026-12-29
+
+### Added
+
+- **Zoom to mouse cursor** (`ZoomToMouse`): wheel zoom keeps the point under the cursor in place, like in vector editors. Toggle in the settings dialog (Zoom section).
+- **Zoom sensitivity** (`ZoomSensitivity`, 1-6): number of scale steps applied per wheel event, for faster navigation across the workspace. Configured in the settings dialog (Zoom section).
+- **Immediate zoom repaint** (`ZoomForcePaint`, on by default): the view is repainted right away on each wheel step (a burst is coalesced into the newest state), so the picture no longer trails behind the wheel.
+
+### Changed
+
+- Zoom settings cleaned up: options that reduced zoom responsiveness (`ZoomCoalesce`, `ZoomDelayMs`, `ZoomThrottleMs`) are now hidden and disabled by default. New INI keys `TestOpts` / `ShowTestOpts` control which options are treated as test/experimental: with `ShowTestOpts=0` (default) they are hidden in the settings dialog and forced off; with `1` they are shown marked as `[test]`.
+- Bezier tessellation cache (`BezierCache`) reworked: cached curve geometry now stays valid across zoom levels and is more stable on large drawings; faster on curve-heavy drawings while zooming. Enabled by default.
+- Settings dialog: Zoom section updated with `ZoomForcePaint` and `ZoomSensitivity`; test options are hidden by default.
+- INI: new keys `ZoomToMouse`, `ZoomForcePaint`, `ZoomSensitivity`, `TestOpts`, `ShowTestOpts`.
+
+### Fixed
+
+- The view no longer jumps away on the first wheel step after opening a drawing (zoom-to-cursor combined with zoom sensitivity).
+
+### Known issues
+
+- Completion sound: after a marking job has been performed, the end-of-marking sound can also play when the **Light** contour trace (`F1`) finishes. A fix is planned for a later release.
+- LightBurn (.lbrn2) import does not transfer hatch/fill settings, arrays or live text yet. Contours, groups and layer parameters (including "Advance mark param") are transferred.
+
 ## v1.2.0 — 2026-12-26
 
 ### Added

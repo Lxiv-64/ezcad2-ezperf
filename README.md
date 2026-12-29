@@ -33,10 +33,10 @@ EzPerf speeds up redraw of the working field: contours, curves, hatching, grid, 
 | **Fast transform and point deduplication** | Transforms points without temporary allocations, removes consecutive identical points, and performs transform, deduplication, and bounds calculation in one pass | **60–69 %** fewer points and an additional **1.4–1.6×** speed-up; roughly two times faster redraw on medium drawings |
 | **Pen cache** | Reuses GDI pens instead of creating and deleting them on every frame | **15–19 %** lower frame time; most noticeable on drawings with many colors or layers |
 | **Contours-only mode** (`GeometryOnly`) | Hides fill and hatch, draws base contours, and skips repeated array copies | Curve draw count drops by an order of magnitude (from thousands to hundreds); on hatch-heavy drawings the gain is about **1.5×** or more |
-| **Curve tessellation cache** (`BezierCache`, optional) | Reuses tessellated Bezier curves until their control points or tolerance change | Up to **2.5×** on curves; especially useful on dense drawings with many curves. Disabled by default |
+| **Curve tessellation cache** (`BezierCache`) | Reuses tessellated Bezier curves across frames and zoom levels (cached by geometry and a quantized tolerance) | Up to **2.5×** on curves; stays effective while zooming and on dense drawings. Enabled by default |
 | **DIB rasterizer and fast buffers** (experimental, disabled by default) | Draws lines with an internal rasterizer into a DIB buffer, fills and copies buffers directly, and renders background and grid in one pass | About **2×** faster line rasterization; **1–2 ms per frame** saved on grid/background; output is pixel-identical |
 | **Arc tessellation tolerance** (`ArcTolPx`) | Controls how finely arcs and curves are split into line segments | At higher tolerance, dense curved drawings use up to **2.3×** fewer points; almost no effect on drawings without arcs |
-| **Zoom smoothing** | Options to coalesce or throttle wheel-zoom repaints | Avoids unnecessary redraws on heavy drawings; defaults are tuned for smooth zooming |
+| **Responsive zoom** (`ZoomForcePaint`, `ZoomToMouse`, `ZoomSensitivity`) | Repaints immediately on each wheel step (newest state), zooms towards the cursor, and allows several scale steps per wheel event | The picture tracks the wheel without lag; zoom towards cursor; faster navigation across the workspace |
 
 ### Overall estimate
 
@@ -44,6 +44,25 @@ EzPerf speeds up redraw of the working field: contours, curves, hatching, grid, 
 - With hatching enabled, the gain is still several times faster thanks to the fast contour path, fast point transform, and pen cache.
 - On dense drawings with thousands of curves and hatches, the typical gain is **1.5–2.5×**, depending on enabled options.
 - Further growth is limited by GDI rasterization; noticeable additional speed-up would require replacing the rasterizer and caching arc tessellation.
+
+### Recommended settings (speed vs quality)
+
+EzPerf works well with the shipped defaults. If you want to fine-tune the balance:
+
+**Everyday (balanced):**
+- `ZoomForcePaint=1`, `ZoomToMouse=1`, `ZoomSensitivity=1` (use 2–3 to cross large ranges faster; 1 = standard 10 % per notch).
+- `ArcTolPx=0.2` (default quality) — raise to 0.5–1.0 on arc-heavy drawings for faster redraw (slightly coarser curves).
+- `BezierCache=1` — helps on curve-heavy drawings, including while zooming.
+- `ImplSimplify=0` keeps contours exact; set `ImplSimplify=1` (1–2 px) for extra speed on very dense drawings (may shift a contour by about 1 px).
+- Set `Probe=0` for production to skip diagnostic timing/logging overhead.
+
+**Quality first (show everything as EzCad2 does):**
+- `GeometryOnly=0` (or press `F11` to toggle), `ArcTolPx=0.2`, `ImplSimplify=0`.
+
+**Maximum drafting speed (contours only):**
+- `GeometryOnly=1`, `ArcTolPx=0.5–1.0`, `ImplSimplify=1`, `BezierCache=1`.
+
+Leave test/experimental options off: `ZoomCoalesce`, `ZoomDelayMs`, `ZoomThrottleMs` are hidden and disabled by default; `DibLines`/`OwnGrid` are experimental — enable them only if you want a little extra speed and accept experimental rendering.
 
 ---
 
@@ -115,8 +134,12 @@ The built-in SVG importer in EzCad2 does not support files encoded in UTF-16. Wi
 
 - `LineWidth` — forced contour width, 0–16 px;
 - `GeometryOnly` — contours-only display;
+- `ZoomForcePaint` — immediate repaint on each wheel step (on by default);
+- `ZoomToMouse` — zoom towards the cursor (on by default);
+- `ZoomSensitivity` — scale steps per wheel event (1–6, default 1);
 - `WheelInvert` — reverse mouse-wheel zoom direction;
 - `ArcTolPx` — arc and curve tessellation tolerance;
+- `TestOpts` / `ShowTestOpts` — which options are treated as test/experimental and hidden by default;
 - diagnostic counters are disabled by default.
 
 ## Configuration
@@ -134,12 +157,17 @@ The default configuration is in `EzPerf.ini` in the EzCad2 folder. Most options 
 | `GeometryOnly` | `1` | Contours-only display |
 | `LineWidth` | `0` | Forced contour width, 0–16 px (0 = original) |
 | `ArcTolPx` | `0.2` | Arc/curve tessellation tolerance in pixels |
-| `BezierCache` | `0` | Cache Bezier tessellation (optional) |
+| `BezierCache` | `1` | Cache Bezier tessellation (stays valid across zoom) |
 | `DibLines` | `0` | Experimental internal DIB line rasterizer |
 | `OwnGrid` | `1` | Combined background/grid rendering when `DibLines=1` |
-| `ZoomCoalesce` / `ZoomDelayMs` | `0` / `80` | Coalesce wheel-zoom repaints |
-| `ZoomThrottleMs` | `0` | Limit zoom repaint rate (0 = off) |
+| `ZoomForcePaint` | `1` | Repaint immediately on each wheel step (newest state) |
+| `ZoomToMouse` | `1` | Zoom towards the mouse cursor |
+| `ZoomSensitivity` | `1` | Scale steps per wheel event, 1–6 |
 | `WheelInvert` | `0` | Reverse mouse-wheel zoom direction |
+| `TestOpts` | `ZoomCoalesce,ZoomDelayMs,ZoomThrottleMs,ZoomLod` | Options treated as test/experimental (hidden and disabled when `ShowTestOpts=0`) |
+| `ShowTestOpts` | `0` | 0 = hide and disable test options; 1 = show them marked `[test]` |
+| `ZoomCoalesce` / `ZoomDelayMs` | `0` / `80` | Coalesce wheel-zoom repaints (test, hidden by default) |
+| `ZoomThrottleMs` | `0` | Limit zoom repaint rate, 0 = off (test, hidden by default) |
 | `UiBar` | `1` | Show the additional command bar |
 | `LayoutSave` | `1` | Remember and restore window layout |
 | `Hotkeys` | `1` | Enable keyboard shortcuts |
